@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Innovation Link</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,5 95,50 50,95 5,50' fill='%237B1A1A'/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <header class="app-header">
+    <div class="header-logo-wrap">
+      <svg width="34" height="34" viewBox="0 0 60 60">
+        <polygon points="30,2 58,30 30,58 2,30" fill="#7B1A1A"/>
+        <polygon points="30,2 58,30 44,44 16,16" fill="#C4973B" opacity="0.85"/>
+        <polygon points="22,22 38,22 38,38 22,38" fill="#fff" opacity="0.12"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <span class="header-title">INNOVATION LINK</span>
+      <span class="header-sub">COMPANY LIMITED</span>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main id="mainContent">
+
+    <!-- ===== TAB 1: รายการสินค้า ===== -->
+    <div id="tabProducts" class="tab-page active">
+
+      <!-- Customer -->
+      <div class="form-section">
+        <div class="section-label">👤 ข้อมูลลูกค้า</div>
+        <div class="form-group">
+          <label>ชื่อลูกค้า / บริษัท <span class="req">*</span></label>
+          <input type="text" id="custName" placeholder="ชื่อลูกค้าหรือบริษัท" autocomplete="off" oninput="onFormChange()">
+        </div>
+        <div class="form-group">
+          <label>ที่อยู่</label>
+          <textarea id="custAddress" placeholder="ที่อยู่" rows="2" oninput="onFormChange()"></textarea>
+        </div>
+        <div class="form-row2">
+          <div class="form-group">
+            <label>เลขผู้เสียภาษี</label>
+            <input type="text" id="custTaxId" placeholder="0000000000000" inputmode="numeric" oninput="onFormChange()">
+          </div>
+          <div class="form-group">
+            <label>โทรศัพท์</label>
+            <input type="text" id="custPhone" placeholder="0x-xxxx-xxxx" inputmode="tel" oninput="onFormChange()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ผู้ติดต่อ</label>
+          <input type="text" id="custContact" placeholder="ชื่อผู้ติดต่อ" oninput="onFormChange()">
+        </div>
+      </div>
+
+      <!-- Doc Details -->
+      <div class="form-section">
+        <div class="section-label">📋 รายละเอียดเอกสาร</div>
+        <div class="form-row2">
+          <div class="form-group">
+            <label>เลขที่เอกสาร</label>
+            <input type="text" id="docNumber" placeholder="Auto" oninput="onFormChange()">
+          </div>
+          <div class="form-group">
+            <label>อ้างอิง</label>
+            <input type="text" id="docRef" placeholder="-" oninput="onFormChange()">
+          </div>
+        </div>
+        <div class="form-row2">
+          <div class="form-group">
+            <label>วันที่</label>
+            <input type="date" id="docDate" oninput="onFormChange()">
+          </div>
+          <div class="form-group">
+            <label>อายุเอกสาร (วัน)</label>
+            <input type="number" id="docValidity" value="30" min="1" inputmode="numeric" oninput="onFormChange()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div class="form-section">
+        <div class="section-label-row">
+          <span class="section-label nomargin">🛒 รายการสินค้า / บริการ</span>
+          <button class="btn-add-item" onclick="addItem()">＋ เพิ่มรายการ</button>
+        </div>
+        <p class="hint-text">เลือกสินค้าจากรายการ ราคาจะปรากฏอัตโนมัติ</p>
+        <div id="itemList" class="item-list"></div>
+      </div>
+
+      <!-- Notes & Terms -->
+      <div class="form-section">
+        <div class="section-label">📝 หมายเหตุและเงื่อนไข</div>
+        <div class="form-group">
+          <label>หมายเหตุ</label>
+          <textarea id="docNotes" placeholder="หมายเหตุเพิ่มเติม..." rows="2" oninput="onFormChange()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>เงื่อนไขและข้อตกลง <span class="locked-badge">🔒 ไม่สามารถแก้ไขได้</span></label>
+          <div class="terms-fixed">
+            1. ราคานี้ยังไม่รวมภาษีมูลค่าเพิ่ม (ถ้ามี)<br>
+            2. ชำระเงินภายใน 30 วันนับจากวันที่ในเอกสาร<br>
+            3. บริษัทขอสงวนสิทธิ์เปลี่ยนแปลงราคาโดยไม่แจ้งล่วงหน้า
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculate Button -->
+      <button class="btn-calculate" onclick="calculateOrder()">🧮 คำนวณราคา</button>
+
+      <!-- Summary Card (hidden until calculated) -->
+      <div id="summaryCard" class="summary-card" style="display:none;">
+        <div class="sum-header">
+          <span class="sum-title">📊 สรุปรายการ</span>
+          <span id="sumCustName" class="sum-cust"></span>
+        </div>
+        <div id="sumItemsList" class="sum-items"></div>
+        <div class="sum-totals">
+          <div class="sum-line"><span>ราคารวม</span><span id="sumSubtotal">฿ 0.00</span></div>
+          <div class="sum-line grand"><span>รวมทั้งสิ้น</span><span id="sumGrand">฿ 0.00</span></div>
+        </div>
+        <div class="doc-action-row">
+          <button class="btn-doc quotation-btn" onclick="generateAndSend('quotation')">
+            📋 ออกใบเสนอราคา
+          </button>
+          <button class="btn-doc receipt-btn" onclick="generateAndSend('receipt')">
+            🧾 ออกใบเสร็จรับเงิน
+          </button>
+        </div>
+      </div>
+
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- ===== TAB 2: ออกเอกสาร ===== -->
+    <div id="tabDocuments" class="tab-page">
+      <div class="form-section" style="margin-top:14px;">
+        <div class="section-label">📄 เลือกประเภทเอกสาร</div>
+        <div class="doc-type-grid">
+          <button class="doc-type-card" onclick="showDocList('quotation')">
+            <div class="dtc-icon">📋</div>
+            <div class="dtc-title">ใบเสนอราคา</div>
+            <div class="dtc-sub">Quotation</div>
+          </button>
+          <button class="doc-type-card" onclick="showDocList('receipt')">
+            <div class="dtc-icon">🧾</div>
+            <div class="dtc-title">ใบเสร็จรับเงิน</div>
+            <div class="dtc-sub">Receipt</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Order List -->
+      <div id="docListSection" style="display:none;">
+        <div class="section-label-row" style="margin:14px 12px 8px;">
+          <span class="section-label nomargin" id="docListTitle">รายการ</span>
+          <button class="btn-back-sm" onclick="hideDocList()">← กลับ</button>
+        </div>
+        <div id="docOrderList" class="doc-order-list"></div>
+      </div>
+
+      <div style="height:20px;"></div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navProducts" onclick="switchTab('products')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">รายการสินค้า</span>
+    </button>
+    <button class="nav-btn" id="navDocuments" onclick="switchTab('documents')">
+      <span class="nav-icon">📄</span>
+      <span class="nav-label">ออกเอกสาร</span>
+    </button>
+  </nav>
+
+  <!-- PREVIEW OVERLAY -->
+  <div id="previewOverlay" class="preview-overlay" style="display:none;">
+    <div class="preview-top">
+      <button class="btn-back" onclick="closePreview()">← กลับ</button>
+      <span id="previewTitle" class="preview-title">เอกสาร</span>
+      <button class="btn-send-sm" onclick="sendDocumentImage()">📤 ส่งออก</button>
+    </div>
+    <div class="preview-body">
+      <div id="previewDocHolder"></div>
+    </div>
+    <div class="preview-foot">
+      <button class="btn-send-full" onclick="sendDocumentImage()">📤 ส่งใน LINE</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
